@@ -2,46 +2,56 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#152137">
   <title>City Runner — 20 городов</title>
-
   <style>
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
-    body {
+    html, body {
       width: 100%;
       height: 100%;
       margin: 0;
+      padding: 0;
       overflow: hidden;
       background: #101827;
-      color: white;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #19263d;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
     }
 
     button {
       border: 0;
       border-radius: 14px;
-      padding: 14px 18px;
-      font: inherit;
-      font-weight: 800;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
-    }
-
-    button:focus-visible {
-      outline: 3px solid #ffe66d;
-      outline-offset: 3px;
     }
 
     button:disabled {
@@ -49,73 +59,59 @@
       cursor: not-allowed;
     }
 
-    #app {
-      position: relative;
-      width: min(100vw, 520px);
-      height: 100%;
-      max-height: 920px;
-      overflow: hidden;
-      background: #19263d;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
     .screen {
       position: absolute;
-      inset: 0;
-      z-index: 5;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: rgba(10, 18, 32, 0.82);
+      padding: 18px;
+      background: rgba(10, 18, 32, 0.86);
     }
 
-    .screen.hidden,
     .hidden {
       display: none !important;
     }
 
     .panel {
-      width: min(100%, 380px);
+      width: 100%;
+      max-width: 360px;
       max-height: 90%;
       overflow-y: auto;
-      padding: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 22px;
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
       background: #202f49;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
       text-align: center;
     }
 
-    h1, h2, p {
-      margin-top: 0;
-    }
-
     h1 {
-      margin-bottom: 8px;
-      font-size: clamp(30px, 8vw, 42px);
-      line-height: 1;
+      margin: 0 0 10px 0;
+      font-size: 36px;
+      line-height: 1.05;
+      color: #ffe16a;
     }
 
     h2 {
-      font-size: 26px;
+      margin: 0 0 10px 0;
+      font-size: 24px;
     }
 
     .subtitle {
+      margin: 0 0 16px 0;
       color: #c9d8f0;
-      line-height: 1.5;
+      font-size: 15px;
+      line-height: 1.4;
     }
 
-    .button-stack {
-      display: grid;
-      gap: 10px;
-      margin-top: 20px;
+    .btn-block {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
     }
 
     .primary {
@@ -124,32 +120,32 @@
     }
 
     .secondary {
-      color: #fff;
+      color: #ffffff;
       background: #3d557a;
     }
 
     .danger {
-      color: #fff;
+      color: #ffffff;
       background: #a33e51;
     }
 
     .small-text {
-      margin: 16px 0 0;
+      margin: 14px 0 0 0;
       color: #becde2;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     #levelList {
-      display: grid;
-      gap: 8px;
-      margin: 16px 0;
+      margin: 14px 0;
     }
 
     .level-button {
+      display: block;
       width: 100%;
+      margin-bottom: 8px;
       padding: 12px 14px;
-      color: white;
+      color: #ffffff;
       background: #385173;
       text-align: left;
     }
@@ -160,8 +156,8 @@
 
     #hud {
       position: absolute;
-      z-index: 2;
-      top: max(12px, env(safe-area-inset-top));
+      z-index: 3;
+      top: 14px;
       left: 14px;
       right: 14px;
       pointer-events: none;
@@ -171,40 +167,39 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
       margin-bottom: 8px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
     }
 
     #pauseButton {
       pointer-events: auto;
       padding: 8px 12px;
-      color: white;
-      background: rgba(20, 30, 50, 0.8);
       font-size: 14px;
+      color: #ffffff;
+      background: rgba(20, 30, 50, 0.85);
     }
 
     .progress-track {
       height: 12px;
       overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.8);
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
     }
 
     #progressFill {
-      width: 0;
+      width: 0%;
       height: 100%;
       background: #ffe16a;
-      transition: width 0.1s linear;
     }
 
     #jumpButton {
       position: absolute;
-      z-index: 3;
-      right: 18px;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 4;
+      right: 16px;
+      bottom: 20px;
       min-width: 145px;
       min-height: 60px;
       color: #122137;
@@ -220,41 +215,632 @@
 
     #jumpHint {
       position: absolute;
-      z-index: 2;
-      left: 18px;
-      bottom: max(32px, calc(env(safe-area-inset-bottom) + 14px));
-      max-width: 145px;
-      color: white;
+      z-index: 3;
+      left: 16px;
+      bottom: 28px;
+      max-width: 150px;
+      color: #ffffff;
       font-size: 13px;
       font-weight: 700;
       line-height: 1.35;
-      text-shadow: 0 2px 4px #000;
+      text-shadow: 0 2px 4px #000000;
       pointer-events: none;
     }
   </style>
 </head>
-
 <body>
-  <main id="app">
-    <canvas id="game" aria-label="Игровое поле"></canvas>
+  <div id="app">
+    <canvas id="game"></canvas>
 
     <div id="hud" class="hidden">
       <div class="hud-row">
         <span id="cityLabel"></span>
         <button id="pauseButton" type="button">Пауза</button>
       </div>
-      <div
-        class="progress-track"
-        role="progressbar"
-        aria-label="Прогресс уровня"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-        id="progressTrack"
-      >
+      <div class="progress-track" id="progressTrack">
         <div id="progressFill"></div>
       </div>
     </div>
 
     <div id="jumpHint" class="hidden">
-      Нажми на экран или кнопку, 
+      Нажми на экран или кнопку для прыжка
+    </div>
+
+    <button id="jumpButton" class="hidden" type="button">
+      ПРЫЖОК ↑
+    </button>
+
+    <div id="menuScreen" class="screen">
+      <div class="panel">
+        <h1>CITY<br>RUNNER</h1>
+        <p class="subtitle">20 городов, препятствия и финиш на каждом уровне.</p>
+
+        <button id="playButton" class="primary btn-block" type="button">
+          Играть
+        </button>
+        <button id="levelsButton" class="secondary btn-block" type="button">
+          Выбор уровня
+        </button>
+        <button id="resetButton" class="danger btn-block" type="button">
+          Сбросить прогресс
+        </button>
+
+        <p class="small-text">
+          Прыгай нажатием на экран. На компьютере работает пробел.
+        </p>
+      </div>
+    </div>
+
+    <div id="levelsScreen" class="screen hidden">
+      <div class="panel">
+        <h2>Выбор города</h2>
+        <p class="subtitle">Пройди уровень, чтобы открыть следующий.</p>
+        <div id="levelList"></div>
+        <button id="levelsBackButton" class="secondary btn-block" type="button">
+          Назад
+        </button>
+      </div>
+    </div>
+
+    <div id="loseScreen" class="screen hidden">
+      <div class="panel">
+        <h2>Столкновение!</h2>
+        <p id="loseText" class="subtitle"></p>
+        <button id="retryButton" class="primary btn-block" type="button">
+          Попробовать снова
+        </button>
+        <button class="secondary btn-block menu-button" type="button">
+          В главное меню
+        </button>
+      </div>
+    </div>
+
+    <div id="winScreen" class="screen hidden">
+      <div class="panel">
+        <h2 id="winTitle">Уровень пройден!</h2>
+        <p id="winText" class="subtitle"></p>
+        <button id="nextButton" class="primary btn-block" type="button">
+          Следующий уровень
+        </button>
+        <button class="secondary btn-block menu-button" type="button">
+          В главное меню
+        </button>
+      </div>
+    </div>
+
+    <div id="pauseScreen" class="screen hidden">
+      <div class="panel">
+        <h2>Пауза</h2>
+        <p class="subtitle">Игра остановлена.</p>
+        <button id="resumeButton" class="primary btn-block" type="button">
+          Продолжить
+        </button>
+        <button class="secondary btn-block menu-button" type="button">
+          В главное меню
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var cities = [
+        ["Казань",          "#61b8e5", "#d8eff5", "#548597", "#638f62"],
+        ["Екатеринбург",    "#7c9bc2", "#d3dce6", "#596b80", "#647d70"],
+        ["Новосибирск",     "#8ab9dc", "#e5f4fa", "#65819c", "#8ca59d"],
+        ["Санкт-Петербург", "#788fae", "#d2d8e5", "#606d89", "#6f817a"],
+        ["Москва",          "#6b9ed0", "#e4e6cf", "#846c79", "#718b63"],
+        ["Стамбул",         "#e99072", "#f8d9a3", "#986e79", "#b58d66"],
+        ["Анталья",         "#53b9d4", "#fbe3a0", "#7ca5a0", "#d2b478"],
+        ["Париж",           "#a68fb8", "#f2d8cf", "#8d7891", "#9b9b78"],
+        ["Рим",             "#e9a879", "#fae1b9", "#b78473", "#b9a077"],
+        ["Милан",           "#91b0bb", "#f3ddbc", "#92877f", "#99a177"],
+        ["Лос-Анджелес",    "#ee987b", "#ffdc9b", "#b47784", "#b99570"],
+        ["Курск",           "#86b7d0", "#e7edd4", "#71918f", "#7ca06c"],
+        ["Владивосток",     "#6aaec3", "#d5eef0", "#608590", "#719b8b"],
+        ["Анкара",          "#c99686", "#f2d9b4", "#a18076", "#aa9574"],
+        ["Ялта",            "#74bdd0", "#f3e5c1", "#78a09a", "#8fac79"],
+        ["Донецк",          "#8eacc2", "#e7dfc8", "#78858c", "#89966d"],
+        ["Мариуполь",       "#80bdca", "#e9e7ce", "#78989a", "#98a780"],
+        ["Батуми",          "#77bdc2", "#e0ead3", "#6c9a92", "#72a280"],
+        ["Тбилиси",         "#d9987e", "#f7ddba", "#aa7d76", "#a99b70"],
+        ["Краснодар",       "#e7ad79", "#fbe4bc", "#b38f79", "#95a970"]
+      ];
+
+      var canvas = document.getElementById("game");
+      var ctx = canvas.getContext("2d");
+
+      var screens = {
+        menu: document.getElementById("menuScreen"),
+        levels: document.getElementById("levelsScreen"),
+        lose: document.getElementById("loseScreen"),
+        win: document.getElementById("winScreen"),
+        pause: document.getElementById("pauseScreen")
+      };
+
+      var hud = document.getElementById("hud");
+      var cityLabel = document.getElementById("cityLabel");
+      var progressFill = document.getElementById("progressFill");
+      var jumpButton = document.getElementById("jumpButton");
+      var jumpHint = document.getElementById("jumpHint");
+      var levelList = document.getElementById("levelList");
+
+      var STORAGE_KEY = "cityRunnerUnlocked_v1";
+      var WORLD_WIDTH = 360;
+      var WORLD_HEIGHT = 640;
+      var GROUND_Y = 500;
+      var PLAYER_X = 52;
+      var PLAYER_WIDTH = 30;
+      var PLAYER_HEIGHT = 44;
+      var GRAVITY = 1800;
+      var JUMP_SPEED = -660;
+
+      var state = "menu";
+      var currentLevel = 0;
+      var unlockedLevel = loadProgress();
+      var distance = 0;
+      var levelLength = 2450;
+      var speed = 180;
+      var obstacles = [];
+      var playerY = GROUND_Y - PLAYER_HEIGHT;
+      var playerVelocityY = 0;
+      var lastTime = null;
+      var animationTime = 0;
+
+      function loadProgress() {
+        try {
+          var saved = Number(localStorage.getItem(STORAGE_KEY));
+          if (!isFinite(saved)) return 0;
+          return Math.max(0, Math.min(cities.length - 1, Math.floor(saved)));
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(unlockedLevel));
+        } catch (e) {}
+      }
+
+      function showScreen(name) {
+        var keys = Object.keys(screens);
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          if (key === name) {
+            screens[key].classList.remove("hidden");
+          } else {
+            screens[key].classList.add("hidden");
+          }
+        }
+
+        var playing = name === null;
+        hud.classList.toggle("hidden", !playing);
+        jumpButton.classList.toggle("hidden", !playing);
+        jumpHint.classList.toggle("hidden", !playing);
+      }
+
+      function showMenu() {
+        state = "menu";
+        lastTime = null;
+        showScreen("menu");
+        draw();
+      }
+
+      function showLevelSelect() {
+        state = "levels";
+        levelList.innerHTML = "";
+
+        for (var i = 0; i < cities.length; i++) {
+          (function (index) {
+            var btn = document.createElement("button");
+            var isUnlocked = index <= unlockedLevel;
+            btn.type = "button";
+            btn.className = "level-button";
+            btn.disabled = !isUnlocked;
+            btn.textContent = (index + 1) + ". " + cities[index][0] + (isUnlocked ? "" : " 🔒");
+            btn.addEventListener("click", function () {
+              startLevel(index);
+            });
+            levelList.appendChild(btn);
+          })(i);
+        }
+
+        showScreen("levels");
+      }
+
+      function createObstacles(levelIndex) {
+        var result = [];
+        var x = 700;
+        var number = 0;
+
+        while (x < levelLength - 400) {
+          var height = 34 + ((number + levelIndex) % 3) * 7;
+          var width = 28 + ((number + levelIndex) % 2) * 5;
+          result.push({ x: x, width: width, height: height });
+          x += 360 + ((number + levelIndex) % 3) * 35;
+          number++;
+        }
+
+        return result;
+      }
+
+      function startLevel(index) {
+        if (index < 0 || index >= cities.length || index > unlockedLevel) return;
+
+        currentLevel = index;
+        distance = 0;
+        levelLength = 2450 + index * 55;
+        speed = 180 + Math.min(index, 19) * 2;
+        playerY = GROUND_Y - PLAYER_HEIGHT;
+        playerVelocityY = 0;
+        obstacles = createObstacles(index);
+        animationTime = 0;
+        lastTime = null;
+
+        cityLabel.textContent = (index + 1) + "/20 · " + cities[index][0];
+        updateProgress();
+
+        state = "playing";
+        showScreen(null);
+        draw();
+      }
+
+      function jump() {
+        if (state !== "playing") return;
+        if (playerY >= GROUND_Y - PLAYER_HEIGHT - 0.5) {
+          playerVelocityY = JUMP_SPEED;
+        }
+      }
+
+      function updateProgress() {
+        var percent = Math.max(0, Math.min(100, Math.floor((distance / levelLength) * 100)));
+        progressFill.style.width = percent + "%";
+      }
+
+      function loseLevel() {
+        state = "lose";
+        lastTime = null;
+        document.getElementById("loseText").textContent =
+          "Город: " + cities[currentLevel][0] + ". Попробуй ещё раз!";
+        showScreen("lose");
+      }
+
+      function winLevel() {
+        state = "win";
+        lastTime = null;
+
+        var winTitle = document.getElementById("winTitle");
+        var winText = document.getElementById("winText");
+        var nextButton = document.getElementById("nextButton");
+
+        if (currentLevel < cities.length - 1) {
+          unlockedLevel = Math.max(unlockedLevel, currentLevel + 1);
+          saveProgress();
+          winTitle.textContent = "Уровень пройден!";
+          winText.textContent = "Отлично! Следующий город: " + cities[currentLevel + 1][0] + ".";
+          nextButton.classList.remove("hidden");
+        } else {
+          winTitle.textContent = "Поздравляем!";
+          winText.textContent = "Ты прошёл все 20 городов и завершил игру!";
+          nextButton.classList.add("hidden");
+        }
+
+        showScreen("win");
+      }
+
+      function pauseGame() {
+        if (state !== "playing") return;
+        state = "pause";
+        lastTime = null;
+        showScreen("pause");
+      }
+
+      function resumeGame() {
+        if (state !== "pause") return;
+        state = "playing";
+        lastTime = null;
+        showScreen(null);
+      }
+
+      function update(dt) {
+        distance += speed * dt;
+        animationTime += dt;
+
+        playerVelocityY += GRAVITY * dt;
+        playerY += playerVelocityY * dt;
+
+        if (playerY >= GROUND_Y - PLAYER_HEIGHT) {
+          playerY = GROUND_Y - PLAYER_HEIGHT;
+          playerVelocityY = 0;
+        }
+
+        var playerBox = {
+          x: PLAYER_X + 5,
+          y: playerY + 4,
+          width: PLAYER_WIDTH - 10,
+          height: PLAYER_HEIGHT - 5
+        };
+
+        for (var i = 0; i < obstacles.length; i++) {
+          var obstacle = obstacles[i];
+          var screenX = obstacle.x - distance;
+          if (screenX > WORLD_WIDTH + 50 || screenX < -100) continue;
+
+          var obstacleBox = {
+            x: screenX + 2,
+            y: GROUND_Y - obstacle.height + 2,
+            width: obstacle.width - 4,
+            height: obstacle.height - 2
+          };
+
+          var hit =
+            playerBox.x < obstacleBox.x + obstacleBox.width &&
+            playerBox.x + playerBox.width > obstacleBox.x &&
+            playerBox.y < obstacleBox.y + obstacleBox.height &&
+            playerBox.y + playerBox.height > obstacleBox.y;
+
+          if (hit) {
+            loseLevel();
+            return;
+          }
+        }
+
+        if (distance >= levelLength) {
+          distance = levelLength;
+          updateProgress();
+          winLevel();
+          return;
+        }
+
+        updateProgress();
+      }
+
+      function resizeCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        var w = rect.width || window.innerWidth;
+        var h = rect.height || window.innerHeight;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.max(1, Math.round(w * dpr));
+        canvas.height = Math.max(1, Math.round(h * dpr));
+        draw();
+      }
+
+      function drawBackground(city) {
+        var gradient = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        gradient.addColorStop(0, city[1]);
+        gradient.addColorStop(1, city[2]);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+        ctx.fillStyle = "rgba(255, 244, 190, 0.8)";
+        ctx.beginPath();
+        ctx.arc(285, 130, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.beginPath();
+        ctx.moveTo(0, 410);
+        ctx.quadraticCurveTo(80, 340, 165, 410);
+        ctx.quadraticCurveTo(250, 330, 360, 410);
+        ctx.lineTo(360, GROUND_Y);
+        ctx.lineTo(0, GROUND_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        var offset = (distance * 0.15) % 80;
+        ctx.fillStyle = city[3];
+
+        for (var i = -1; i < 7; i++) {
+          var x = i * 80 - offset;
+          var variant = (i + 10 + currentLevel) % 4;
+          var height = 75 + variant * 22;
+
+          ctx.fillRect(x, GROUND_Y - height, 68, height);
+
+          if (variant === 1) {
+            ctx.beginPath();
+            ctx.moveTo(x + 10, GROUND_Y - height);
+            ctx.lineTo(x + 34, GROUND_Y - height - 30);
+            ctx.lineTo(x + 58, GROUND_Y - height);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "rgba(255, 245, 190, 0.35)";
+          for (var row = 0; row < 2; row++) {
+            for (var col = 0; col < 2; col++) {
+              ctx.fillRect(x + 15 + col * 25, GROUND_Y - height + 18 + row * 28, 8, 11);
+            }
+          }
+          ctx.fillStyle = city[3];
+        }
+
+        ctx.fillStyle = city[4];
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH, WORLD_HEIGHT - GROUND_Y);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH, 5);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+        var lineOffset = distance % 65;
+        for (var lx = -65; lx < WORLD_WIDTH + 65; lx += 65) {
+          ctx.fillRect(lx - lineOffset, GROUND_Y + 32, 35, 4);
+        }
+      }
+
+      function drawPlayer() {
+        var running = playerY >= GROUND_Y - PLAYER_HEIGHT - 1 && state === "playing";
+        var legMove = running ? Math.sin(animationTime * 15) * 5 : 0;
+
+        ctx.fillStyle = "#26334c";
+        ctx.fillRect(PLAYER_X + 5, playerY + 32, 8, 12 + legMove);
+        ctx.fillRect(PLAYER_X + 18, playerY + 32, 8, 12 - legMove);
+
+        ctx.fillStyle = "#ffdc59";
+        ctx.fillRect(PLAYER_X + 4, playerY + 14, 23, 22);
+
+        ctx.fillStyle = "#f8c69d";
+        ctx.fillRect(PLAYER_X + 7, playerY, 19, 17);
+
+        ctx.fillStyle = "#25324a";
+        ctx.fillRect(PLAYER_X + 7, playerY, 19, 5);
+
+        ctx.fillStyle = "#1c2636";
+        ctx.fillRect(PLAYER_X + 21, playerY + 7, 3, 3);
+
+        ctx.fillStyle = "#f8c69d";
+        ctx.fillRect(PLAYER_X + 24, playerY + 18, 7, 5);
+      }
+
+      function drawObstacles() {
+        for (var i = 0; i < obstacles.length; i++) {
+          var obstacle = obstacles[i];
+          var x = obstacle.x - distance;
+          if (x > WORLD_WIDTH + 50 || x + obstacle.width < -50) continue;
+
+          ctx.fillStyle = "#794a39";
+          ctx.fillRect(x, GROUND_Y - obstacle.height, obstacle.width, obstacle.height);
+
+          ctx.strokeStyle = "#eac18f";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + 3, GROUND_Y - obstacle.height + 3, obstacle.width - 6, obstacle.height - 6);
+
+          ctx.beginPath();
+          ctx.moveTo(x + 5, GROUND_Y - obstacle.height + 5);
+          ctx.lineTo(x + obstacle.width - 5, GROUND_Y - 5);
+          ctx.moveTo(x + obstacle.width - 5, GROUND_Y - obstacle.height + 5);
+          ctx.lineTo(x + 5, GROUND_Y - 5);
+          ctx.stroke();
+        }
+      }
+
+      function drawFinish() {
+        var x = levelLength - distance + PLAYER_X;
+        if (x < -50 || x > WORLD_WIDTH + 50) return;
+
+        ctx.fillStyle = "#eeeeee";
+        ctx.fillRect(x, GROUND_Y - 100, 5, 100);
+
+        for (var row = 0; row < 4; row++) {
+          for (var col = 0; col < 4; col++) {
+            ctx.fillStyle = (row + col) % 2 === 0 ? "#ffffff" : "#222222";
+            ctx.fillRect(x + 5 + col * 9, GROUND_Y - 100 + row * 9, 9, 9);
+          }
+        }
+      }
+
+      function draw() {
+        if (!canvas.width || !canvas.height) return;
+
+        ctx.setTransform(
+          canvas.width / WORLD_WIDTH,
+          0,
+          0,
+          canvas.height / WORLD_HEIGHT,
+          0,
+          0
+        );
+
+        drawBackground(cities[currentLevel]);
+        drawFinish();
+        drawObstacles();
+        drawPlayer();
+      }
+
+      function loop(timestamp) {
+        if (state === "playing") {
+          if (lastTime !== null) {
+            var dt = Math.min((timestamp - lastTime) / 1000, 0.033);
+            update(dt);
+          }
+          lastTime = timestamp;
+        } else {
+          lastTime = null;
+        }
+
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      function bindJump(el) {
+        if ("PointerEvent" in window) {
+          el.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            jump();
+          });
+        } else {
+          el.addEventListener("touchstart", function (e) {
+            e.preventDefault();
+            jump();
+          }, { passive: false });
+          el.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            jump();
+          });
+        }
+      }
+
+      document.getElementById("playButton").addEventListener("click", function () {
+        startLevel(unlockedLevel);
+      });
+
+      document.getElementById("levelsButton").addEventListener("click", showLevelSelect);
+      document.getElementById("levelsBackButton").addEventListener("click", showMenu);
+      document.getElementById("retryButton").addEventListener("click", function () {
+        startLevel(currentLevel);
+      });
+      document.getElementById("nextButton").addEventListener("click", function () {
+        startLevel(currentLevel + 1);
+      });
+      document.getElementById("pauseButton").addEventListener("click", pauseGame);
+      document.getElementById("resumeButton").addEventListener("click", resumeGame);
+
+      var menuButtons = document.querySelectorAll(".menu-button");
+      for (var i = 0; i < menuButtons.length; i++) {
+        menuButtons[i].addEventListener("click", showMenu);
+      }
+
+      document.getElementById("resetButton").addEventListener("click", function () {
+        if (window.confirm("Сбросить прогресс? Все уровни, кроме первого, снова закроются.")) {
+          unlockedLevel = 0;
+          saveProgress();
+          window.alert("Прогресс сброшен.");
+        }
+      });
+
+      bindJump(canvas);
+      bindJump(jumpButton);
+
+      window.addEventListener("keydown", function (e) {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+          if (state === "playing") {
+            e.preventDefault();
+            if (!e.repeat) jump();
+          }
+        }
+        if (e.code === "Escape") {
+          if (state === "playing") pauseGame();
+          else if (state === "pause") resumeGame();
+        }
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden && state === "playing") {
+          pauseGame();
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      resizeCanvas();
+      showMenu();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
