@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#152137">
-  <title>City Runner — 20 городов</title>
+  <meta name="theme-color" content="#0d6e8a">
+  <title>ANTALYA RUSH 3D</title>
+
+  <!-- Шрифты: Cinzel (античный стиль ворот Адриана) + Rubik (современный UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+
   <style>
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
@@ -17,829 +24,1101 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background: #101827;
+      background: #0d6e8a;
       color: #ffffff;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    #app {
-      position: relative;
-      width: 100%;
-      max-width: 520px;
-      height: 100%;
-      margin: 0 auto;
-      overflow: hidden;
-      background: #19263d;
-    }
-
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
+      font-family: 'Rubik', Arial, sans-serif;
       touch-action: none;
     }
 
-    button {
-      border: 0;
-      border-radius: 14px;
-      padding: 15px 18px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .screen {
-      position: absolute;
+    #gameContainer {
+      position: fixed;
       top: 0;
-      right: 0;
-      bottom: 0;
       left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       z-index: 10;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      background: rgba(10, 18, 32, 0.86);
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(8, 42, 68, 0.72), rgba(22, 16, 12, 0.85));
     }
 
     .hidden {
       display: none !important;
     }
 
-    .panel {
+    .card {
       width: 100%;
       max-width: 360px;
-      max-height: 90%;
-      overflow-y: auto;
-      padding: 22px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 20px;
-      background: #202f49;
+      padding: 26px 22px;
+      border-radius: 24px;
+      background: rgba(16, 32, 48, 0.92);
+      border: 2px solid rgba(255, 208, 102, 0.45);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
 
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: rgba(255, 198, 72, 0.18);
+      color: #ffd369;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
     h1 {
-      margin: 0 0 10px 0;
+      margin: 0 0 6px 0;
+      font-family: 'Cinzel', Georgia, serif;
       font-size: 36px;
       line-height: 1.05;
-      color: #ffe16a;
+      color: #ffd369;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
     }
 
-    h2 {
-      margin: 0 0 10px 0;
-      font-size: 24px;
-    }
-
-    .subtitle {
+    .city-sub {
       margin: 0 0 16px 0;
-      color: #c9d8f0;
-      font-size: 15px;
-      line-height: 1.4;
+      font-size: 14px;
+      color: #bce6f2;
+      line-height: 1.45;
     }
 
-    .btn-block {
+    .btn {
       display: block;
       width: 100%;
-      margin-top: 10px;
+      margin-top: 12px;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      font-family: 'Rubik', Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
     }
 
-    .primary {
-      color: #112036;
-      background: #ffe16a;
+    .btn-play {
+      color: #1c1306;
+      background: linear-gradient(180deg, #ffe07d, #f59e0b);
+      box-shadow: 0 5px 0 #b45309;
     }
 
-    .secondary {
-      color: #ffffff;
-      background: #3d557a;
+    .btn-play:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b45309;
     }
 
-    .danger {
-      color: #ffffff;
-      background: #a33e51;
-    }
-
-    .small-text {
-      margin: 14px 0 0 0;
-      color: #becde2;
+    .controls-info {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
       font-size: 13px;
-      line-height: 1.4;
-    }
-
-    #levelList {
-      margin: 14px 0;
-    }
-
-    .level-button {
-      display: block;
-      width: 100%;
-      margin-bottom: 8px;
-      padding: 12px 14px;
-      color: #ffffff;
-      background: #385173;
-      text-align: left;
-    }
-
-    .level-button:disabled {
-      background: #29384e;
+      color: #d6edf5;
+      line-height: 1.5;
     }
 
     #hud {
-      position: absolute;
-      z-index: 3;
+      position: fixed;
       top: 14px;
       left: 14px;
       right: 14px;
-      pointer-events: none;
-    }
-
-    .hud-row {
+      z-index: 5;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    #pauseButton {
-      pointer-events: auto;
-      padding: 8px 12px;
-      font-size: 14px;
-      color: #ffffff;
-      background: rgba(20, 30, 50, 0.85);
-    }
-
-    .progress-track {
-      height: 12px;
-      overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35);
-    }
-
-    #progressFill {
-      width: 0%;
-      height: 100%;
-      background: #ffe16a;
-    }
-
-    #jumpButton {
-      position: absolute;
-      z-index: 4;
-      right: 16px;
-      bottom: 20px;
-      min-width: 145px;
-      min-height: 60px;
-      color: #122137;
-      background: #ffe16a;
-      box-shadow: 0 5px 0 #b59a35;
-      font-size: 18px;
-    }
-
-    #jumpButton:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #b59a35;
-    }
-
-    #jumpHint {
-      position: absolute;
-      z-index: 3;
-      left: 16px;
-      bottom: 28px;
-      max-width: 150px;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      text-shadow: 0 2px 4px #000000;
+      align-items: flex-start;
       pointer-events: none;
+    }
+
+    .hud-box {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(12, 28, 44, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      color: #9dd9ea;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hud-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .hud-coins {
+      color: #ffd369;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      margin: 16px 0;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffd369;
+    }
+
+    .stat-txt {
+      font-size: 12px;
+      color: #c2dce6;
+    }
+
+    #errorBox {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #991b1b;
+      color: #fff;
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <div id="app">
-    <canvas id="game"></canvas>
+  <div id="gameContainer"></div>
 
-    <div id="hud" class="hidden">
-      <div class="hud-row">
-        <span id="cityLabel"></span>
-        <button id="pauseButton" type="button">Пауза</button>
-      </div>
-      <div class="progress-track" id="progressTrack">
-        <div id="progressFill"></div>
-      </div>
+  <div id="hud" class="hidden">
+    <div class="hud-box">
+      <div class="hud-label">Анталья · Счёт</div>
+      <div class="hud-value" id="scoreVal">0</div>
     </div>
-
-    <div id="jumpHint" class="hidden">
-      Нажми на экран или кнопку для прыжка
-    </div>
-
-    <button id="jumpButton" class="hidden" type="button">
-      ПРЫЖОК ↑
-    </button>
-
-    <div id="menuScreen" class="screen">
-      <div class="panel">
-        <h1>CITY<br>RUNNER</h1>
-        <p class="subtitle">20 городов, препятствия и финиш на каждом уровне.</p>
-
-        <button id="playButton" class="primary btn-block" type="button">
-          Играть
-        </button>
-        <button id="levelsButton" class="secondary btn-block" type="button">
-          Выбор уровня
-        </button>
-        <button id="resetButton" class="danger btn-block" type="button">
-          Сбросить прогресс
-        </button>
-
-        <p class="small-text">
-          Прыгай нажатием на экран. На компьютере работает пробел.
-        </p>
-      </div>
-    </div>
-
-    <div id="levelsScreen" class="screen hidden">
-      <div class="panel">
-        <h2>Выбор города</h2>
-        <p class="subtitle">Пройди уровень, чтобы открыть следующий.</p>
-        <div id="levelList"></div>
-        <button id="levelsBackButton" class="secondary btn-block" type="button">
-          Назад
-        </button>
-      </div>
-    </div>
-
-    <div id="loseScreen" class="screen hidden">
-      <div class="panel">
-        <h2>Столкновение!</h2>
-        <p id="loseText" class="subtitle"></p>
-        <button id="retryButton" class="primary btn-block" type="button">
-          Попробовать снова
-        </button>
-        <button class="secondary btn-block menu-button" type="button">
-          В главное меню
-        </button>
-      </div>
-    </div>
-
-    <div id="winScreen" class="screen hidden">
-      <div class="panel">
-        <h2 id="winTitle">Уровень пройден!</h2>
-        <p id="winText" class="subtitle"></p>
-        <button id="nextButton" class="primary btn-block" type="button">
-          Следующий уровень
-        </button>
-        <button class="secondary btn-block menu-button" type="button">
-          В главное меню
-        </button>
-      </div>
-    </div>
-
-    <div id="pauseScreen" class="screen hidden">
-      <div class="panel">
-        <h2>Пауза</h2>
-        <p class="subtitle">Игра остановлена.</p>
-        <button id="resumeButton" class="primary btn-block" type="button">
-          Продолжить
-        </button>
-        <button class="secondary btn-block menu-button" type="button">
-          В главное меню
-        </button>
-      </div>
+    <div class="hud-box" style="text-align:right;">
+      <div class="hud-label">Монеты</div>
+      <div class="hud-value hud-coins" id="coinsVal">0</div>
     </div>
   </div>
+
+  <!-- Главное меню -->
+  <div id="menuScreen" class="overlay">
+    <div class="card">
+      <div class="badge">3D Runner · Türkiye</div>
+      <h1>ANTALYA<br>RUSH</h1>
+      <p class="city-sub">
+        Набережная Коньяалты, ностальгический трамвай, Калеичи и ворота Адриана.
+      </p>
+
+      <button id="playBtn" class="btn btn-play" type="button">ИГРАТЬ</button>
+
+      <div id="bestMenu" style="margin-top:12px;font-size:14px;color:#ffd369;font-weight:700;"></div>
+
+      <div class="controls-info">
+        <b>Управление свайпами:</b><br>
+        ⬅️ ➡️ Сменить полосу &nbsp;|&nbsp; ⬆️ Прыжок &nbsp;|&nbsp; ⬇️ Подкат<br>
+        <span style="opacity:0.75;">(На ПК: стрелки или WASD)</span>
+      </div>
+
+      <div id="errorBox" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Экран поражения -->
+  <div id="gameOverScreen" class="overlay hidden">
+    <div class="card">
+      <div class="badge">Забег окончен</div>
+      <h1>СТОП!</h1>
+      <div class="stats-row">
+        <div>
+          <div class="stat-num" id="finalScore">0</div>
+          <div class="stat-txt">Счёт</div>
+        </div>
+        <div>
+          <div class="stat-num" id="finalCoins">0</div>
+          <div class="stat-txt">Монеты</div>
+        </div>
+        <div>
+          <div class="stat-num" id="finalBest">0</div>
+          <div class="stat-txt">Рекорд</div>
+        </div>
+      </div>
+      <button id="retryBtn" class="btn btn-play" type="button">ИГРАТЬ СНОВА</button>
+    </div>
+  </div>
+
+  <!-- 3D-движок Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
 
   <script>
     (function () {
       "use strict";
 
-      var cities = [
-        ["Казань",          "#61b8e5", "#d8eff5", "#548597", "#638f62"],
-        ["Екатеринбург",    "#7c9bc2", "#d3dce6", "#596b80", "#647d70"],
-        ["Новосибирск",     "#8ab9dc", "#e5f4fa", "#65819c", "#8ca59d"],
-        ["Санкт-Петербург", "#788fae", "#d2d8e5", "#606d89", "#6f817a"],
-        ["Москва",          "#6b9ed0", "#e4e6cf", "#846c79", "#718b63"],
-        ["Стамбул",         "#e99072", "#f8d9a3", "#986e79", "#b58d66"],
-        ["Анталья",         "#53b9d4", "#fbe3a0", "#7ca5a0", "#d2b478"],
-        ["Париж",           "#a68fb8", "#f2d8cf", "#8d7891", "#9b9b78"],
-        ["Рим",             "#e9a879", "#fae1b9", "#b78473", "#b9a077"],
-        ["Милан",           "#91b0bb", "#f3ddbc", "#92877f", "#99a177"],
-        ["Лос-Анджелес",    "#ee987b", "#ffdc9b", "#b47784", "#b99570"],
-        ["Курск",           "#86b7d0", "#e7edd4", "#71918f", "#7ca06c"],
-        ["Владивосток",     "#6aaec3", "#d5eef0", "#608590", "#719b8b"],
-        ["Анкара",          "#c99686", "#f2d9b4", "#a18076", "#aa9574"],
-        ["Ялта",            "#74bdd0", "#f3e5c1", "#78a09a", "#8fac79"],
-        ["Донецк",          "#8eacc2", "#e7dfc8", "#78858c", "#89966d"],
-        ["Мариуполь",       "#80bdca", "#e9e7ce", "#78989a", "#98a780"],
-        ["Батуми",          "#77bdc2", "#e0ead3", "#6c9a92", "#72a280"],
-        ["Тбилиси",         "#d9987e", "#f7ddba", "#aa7d76", "#a99b70"],
-        ["Краснодар",       "#e7ad79", "#fbe4bc", "#b38f79", "#95a970"]
-      ];
-
-      var canvas = document.getElementById("game");
-      var ctx = canvas.getContext("2d");
-
-      var screens = {
-        menu: document.getElementById("menuScreen"),
-        levels: document.getElementById("levelsScreen"),
-        lose: document.getElementById("loseScreen"),
-        win: document.getElementById("winScreen"),
-        pause: document.getElementById("pauseScreen")
-      };
-
-      var hud = document.getElementById("hud");
-      var cityLabel = document.getElementById("cityLabel");
-      var progressFill = document.getElementById("progressFill");
-      var jumpButton = document.getElementById("jumpButton");
-      var jumpHint = document.getElementById("jumpHint");
-      var levelList = document.getElementById("levelList");
-
-      var STORAGE_KEY = "cityRunnerUnlocked_v1";
-      var WORLD_WIDTH = 360;
-      var WORLD_HEIGHT = 640;
-      var GROUND_Y = 500;
-      var PLAYER_X = 52;
-      var PLAYER_WIDTH = 30;
-      var PLAYER_HEIGHT = 44;
-      var GRAVITY = 1800;
-      var JUMP_SPEED = -660;
-
-      var state = "menu";
-      var currentLevel = 0;
-      var unlockedLevel = loadProgress();
-      var distance = 0;
-      var levelLength = 2450;
-      var speed = 180;
-      var obstacles = [];
-      var playerY = GROUND_Y - PLAYER_HEIGHT;
-      var playerVelocityY = 0;
-      var lastTime = null;
-      var animationTime = 0;
-
-      function loadProgress() {
-        try {
-          var saved = Number(localStorage.getItem(STORAGE_KEY));
-          if (!isFinite(saved)) return 0;
-          return Math.max(0, Math.min(cities.length - 1, Math.floor(saved)));
-        } catch (e) {
-          return 0;
-        }
+      var errorBox = document.getElementById("errorBox");
+      if (typeof THREE === "undefined") {
+        errorBox.textContent = "Не удалось загрузить 3D-движок Three.js. Проверь интернет и обнови страницу.";
+        errorBox.classList.remove("hidden");
+        return;
       }
 
-      function saveProgress() {
+      var container = document.getElementById("gameContainer");
+      var hud = document.getElementById("hud");
+      var menuScreen = document.getElementById("menuScreen");
+      var gameOverScreen = document.getElementById("gameOverScreen");
+      var scoreVal = document.getElementById("scoreVal");
+      var coinsVal = document.getElementById("coinsVal");
+      var bestMenu = document.getElementById("bestMenu");
+
+      // === Простые звуки через Web Audio ===
+      var audioCtx = null;
+      function playSound(freq, duration, type) {
         try {
-          localStorage.setItem(STORAGE_KEY, String(unlockedLevel));
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
         } catch (e) {}
       }
 
-      function showScreen(name) {
-        var keys = Object.keys(screens);
-        for (var i = 0; i < keys.length; i++) {
-          var key = keys[i];
-          if (key === name) {
-            screens[key].classList.remove("hidden");
-          } else {
-            screens[key].classList.add("hidden");
-          }
+      // === Рекорд ===
+      var BEST_KEY = "antalyaRush3DBest_v1";
+      var bestScore = 0;
+      try {
+        bestScore = Number(localStorage.getItem(BEST_KEY)) || 0;
+      } catch (e) {}
+      function updateBestMenu() {
+        bestMenu.textContent = bestScore > 0 ? "Твой рекорд: " + bestScore : "";
+      }
+      updateBestMenu();
+
+      // === Процедурные текстуры (делают мир похожим на реальные материалы) ===
+      function makeRoadTexture() {
+        var c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        var g = c.getContext("2d");
+
+        // Тёплый средиземноморский асфальт
+        g.fillStyle = "#484e54";
+        g.fillRect(0, 0, 512, 512);
+
+        // Зернистость асфальта
+        for (var i = 0; i < 4000; i++) {
+          g.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.08)";
+          g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
         }
 
-        var playing = name === null;
-        hud.classList.toggle("hidden", !playing);
-        jumpButton.classList.toggle("hidden", !playing);
-        jumpHint.classList.toggle("hidden", !playing);
+        // Каменные бордюры (как в Анталье)
+        g.fillStyle = "#e8dcc8";
+        g.fillRect(0, 0, 26, 512);
+        g.fillRect(486, 0, 26, 512);
+
+        // Трамвайные рельсы на всех 3 полосах
+        var railCenters = [104, 256, 408];
+        for (var r = 0; r < railCenters.length; r++) {
+          var cx = railCenters[r];
+          // Шпалы / плитка между рельсами
+          g.fillStyle = "#5c5750";
+          for (var y = 0; y < 512; y += 32) {
+            g.fillRect(cx - 32, y, 64, 14);
+          }
+          // Металлические рельсы
+          g.fillStyle = "#b8c4cc";
+          g.fillRect(cx - 24, 0, 6, 512);
+          g.fillRect(cx + 18, 0, 6, 512);
+        }
+
+        // Жёлтая разметка между полосами
+        g.fillStyle = "#facc15";
+        for (var d = 0; d < 512; d += 64) {
+          g.fillRect(177, d, 6, 34);
+          g.fillRect(329, d, 6, 34);
+        }
+
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 20);
+        return tex;
       }
 
-      function showMenu() {
-        state = "menu";
-        lastTime = null;
-        showScreen("menu");
-        draw();
+      function makeSeaTexture() {
+        var c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        var g = c.getContext("2d");
+        g.fillStyle = "#0ea5c6";
+        g.fillRect(0, 0, 256, 256);
+
+        for (var i = 0; i < 180; i++) {
+          g.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.28)" : "rgba(6, 95, 130, 0.25)";
+          g.fillRect(Math.random() * 256, Math.random() * 256, 24 + Math.random() * 30, 4);
+        }
+
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(6, 30);
+        return tex;
       }
 
-      function showLevelSelect() {
-        state = "levels";
-        levelList.innerHTML = "";
+      function makeKaleiciWallTexture() {
+        var c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        var g = c.getContext("2d");
 
-        for (var i = 0; i < cities.length; i++) {
-          (function (index) {
-            var btn = document.createElement("button");
-            var isUnlocked = index <= unlockedLevel;
-            btn.type = "button";
-            btn.className = "level-button";
-            btn.disabled = !isUnlocked;
-            btn.textContent = (index + 1) + ". " + cities[index][0] + (isUnlocked ? "" : " 🔒");
-            btn.addEventListener("click", function () {
-              startLevel(index);
+        // Белая штукатурка + каменный цоколь Калеичи
+        g.fillStyle = "#f4efe6";
+        g.fillRect(0, 0, 256, 170);
+        g.fillStyle = "#c8b294";
+        g.fillRect(0, 170, 256, 86);
+
+        // Деревянные балки
+        g.fillStyle = "#5c3a21";
+        g.fillRect(0, 166, 256, 8);
+        g.fillRect(0, 0, 256, 8);
+
+        // Окна со ставнями
+        var winX = [36, 150];
+        for (var i = 0; i < winX.length; i++) {
+          var x = winX[i];
+          g.fillStyle = "#2b4257";
+          g.fillRect(x, 38, 66, 88);
+          g.strokeStyle = "#5c3a21";
+          g.lineWidth = 6;
+          g.strokeRect(x, 38, 66, 88);
+          g.fillStyle = "#7c4d2b";
+          g.fillRect(x - 16, 38, 14, 88);
+          g.fillRect(x + 68, 38, 14, 88);
+        }
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeTramTexture() {
+        var c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 256;
+        var g = c.getContext("2d");
+
+        // Красный ностальгический трамвай Антальи
+        g.fillStyle = "#c81e1e";
+        g.fillRect(0, 0, 512, 256);
+
+        // Кремовая полоса под окнами
+        g.fillStyle = "#fef3c7";
+        g.fillRect(0, 44, 512, 110);
+
+        // Окна
+        g.fillStyle = "#1e293b";
+        for (var i = 0; i < 5; i++) {
+          g.fillRect(26 + i * 95, 58, 74, 82);
+          g.fillStyle = "rgba(186,230,253,0.28)";
+          g.fillRect(32 + i * 95, 64, 24, 70);
+          g.fillStyle = "#1e293b";
+        }
+
+        // Надпись ANTALYA
+        g.fillStyle = "#fef3c7";
+        g.font = "bold 28px Arial";
+        g.textAlign = "center";
+        g.fillText("ANTALYA TRAMVAYI", 256, 206);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      // === Инициализация 3D-сцены ===
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x52c4e8);
+      scene.fog = new THREE.Fog(0x88dcf2, 35, 130);
+
+      var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 4.8, 7.6);
+      camera.lookAt(0, 1.5, -14);
+
+      var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      // Тёплое турецкое солнце
+      var hemiLight = new THREE.HemisphereLight(0xdff6ff, 0xc2935b, 0.9);
+      scene.add(hemiLight);
+
+      var sunLight = new THREE.DirectionalLight(0xfff1cc, 1.15);
+      sunLight.position.set(18, 32, 16);
+      scene.add(sunLight);
+
+      // Солнце в небе
+      var sunMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(5, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+      );
+      sunMesh.position.set(-28, 32, -95);
+      scene.add(sunMesh);
+
+      // === Окружение Антальи ===
+      var roadTex = makeRoadTexture();
+      var roadMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.2, 220),
+        new THREE.MeshLambertMaterial({ map: roadTex })
+      );
+      roadMesh.rotation.x = -Math.PI / 2;
+      roadMesh.position.set(0, 0, -90);
+      scene.add(roadMesh);
+
+      // Песчаный пляж Коньяалты слева
+      var beachMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 220),
+        new THREE.MeshLambertMaterial({ color: 0xe6c98e })
+      );
+      beachMesh.rotation.x = -Math.PI / 2;
+      beachMesh.position.set(-11.6, -0.05, -90);
+      scene.add(beachMesh);
+
+      // Средиземное море слева
+      var seaTex = makeSeaTexture();
+      var seaMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 220),
+        new THREE.MeshLambertMaterial({ map: seaTex })
+      );
+      seaMesh.rotation.x = -Math.PI / 2;
+      seaMesh.position.set(-55, -0.15, -90);
+      scene.add(seaMesh);
+
+      // Тротуар справа (в сторону Старого города Калеичи)
+      var sideMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(40, 220),
+        new THREE.MeshLambertMaterial({ color: 0xd6c7b2 })
+      );
+      sideMesh.rotation.x = -Math.PI / 2;
+      sideMesh.position.set(24.6, -0.03, -90);
+      scene.add(sideMesh);
+
+      // Таврские горы на горизонте
+      var mountainMat = new THREE.MeshLambertMaterial({ color: 0x5c899e });
+      var mountainPositions = [
+        [-45, -110, 28, 22], [-15, -118, 34, 26], [22, -115, 30, 24], [55, -108, 32, 28]
+      ];
+      for (var m = 0; m < mountainPositions.length; m++) {
+        var mp = mountainPositions[m];
+        var mt = new THREE.Mesh(new THREE.ConeGeometry(mp[2], mp[3], 5), mountainMat);
+        mt.position.set(mp[0], mp[3] / 2 - 1, mp[1]);
+        scene.add(mt);
+      }
+
+      // === Декорации (пальмы, дома Калеичи, ворота Адриана) ===
+      var sceneryItems = [];
+      var wallTex = makeKaleiciWallTexture();
+      var roofMat = new THREE.MeshLambertMaterial({ color: 0xc24927 });
+      var trunkMat = new THREE.MeshLambertMaterial({ color: 0x7c5333 });
+      var leafMat = new THREE.MeshLambertMaterial({ color: 0x2e8b3c });
+      var stoneMat = new THREE.MeshLambertMaterial({ color: 0xdfd3be });
+
+      function createPalm(x, z) {
+        var g = new THREE.Group();
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 5.2, 6), trunkMat);
+        trunk.position.y = 2.6;
+        trunk.rotation.z = x < 0 ? 0.08 : -0.08;
+        g.add(trunk);
+
+        for (var i = 0; i < 6; i++) {
+          var leaf = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.6, 4), leafMat);
+          leaf.position.set(0, 5.1, 0);
+          leaf.rotation.z = Math.PI / 2.6;
+          leaf.rotation.y = (i / 6) * Math.PI * 2;
+          g.add(leaf);
+        }
+        g.position.set(x, 0, z);
+        scene.add(g);
+        sceneryItems.push(g);
+      }
+
+      function createKaleiciHouse(x, z) {
+        var g = new THREE.Group();
+        var w = 4.6 + Math.random() * 1.6;
+        var h = 5.0 + Math.random() * 2.5;
+        var d = 5.5;
+        var body = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshLambertMaterial({ map: wallTex })
+        );
+        body.position.y = h / 2;
+        g.add(body);
+
+        var roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 2.1, 4), roofMat);
+        roof.position.y = h + 1.0;
+        roof.rotation.y = Math.PI / 4;
+        g.add(roof);
+
+        g.position.set(x, 0, z);
+        scene.add(g);
+        sceneryItems.push(g);
+      }
+
+      function createHadrianArch(z) {
+        var g = new THREE.Group();
+        // Колонны по краям дороги
+        var leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7.5, 1.8), stoneMat);
+        leftPillar.position.set(-5.3, 3.75, 0);
+        g.add(leftPillar);
+
+        var rightPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7.5, 1.8), stoneMat);
+        rightPillar.position.set(5.3, 3.75, 0);
+        g.add(rightPillar);
+
+        // Верхняя перекладина в античном стиле
+        var topBeam = new THREE.Mesh(new THREE.BoxGeometry(12.6, 1.6, 2.1), stoneMat);
+        topBeam.position.set(0, 7.8, 0);
+        g.add(topBeam);
+
+        var goldTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(12.8, 0.25, 2.2),
+          new THREE.MeshLambertMaterial({ color: 0xe6b85c })
+        );
+        goldTrim.position.set(0, 7.0, 0);
+        g.add(goldTrim);
+
+        g.position.set(0, 0, z);
+        scene.add(g);
+        sceneryItems.push(g);
+      }
+
+      for (var z = 10; z > -150; z -= 14) {
+        createPalm(-6.2, z);
+        createPalm(6.0, z - 5);
+        createKaleiciHouse(10.5, z);
+      }
+      createHadrianArch(-55);
+      createHadrianArch(-135);
+
+      // === Игрок (3D-персонаж) ===
+      var player = new THREE.Group();
+
+      var torso = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.78, 0.36),
+        new THREE.MeshLambertMaterial({ color: 0xe11d48 }) // красная футболка
+      );
+      torso.position.y = 1.05;
+      player.add(torso);
+
+      // Рюкзак туриста
+      var backpack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.56, 0.24),
+        new THREE.MeshLambertMaterial({ color: 0xf59e0b })
+      );
+      backpack.position.set(0, 1.06, 0.26);
+      player.add(backpack);
+
+      var head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.46, 0.46),
+        new THREE.MeshLambertMaterial({ color: 0xf3c69f })
+      );
+      head.position.y = 1.68;
+      player.add(head);
+
+      // Кепка от солнца
+      var cap = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.16, 0.54),
+        new THREE.MeshLambertMaterial({ color: 0x0284c7 })
+      );
+      cap.position.set(0, 1.94, -0.04);
+      player.add(cap);
+
+      var legMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      var leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.68, 0.24), legMat);
+      leftLeg.position.set(-0.18, 0.34, 0);
+      player.add(leftLeg);
+
+      var rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.68, 0.24), legMat);
+      rightLeg.position.set(0.18, 0.34, 0);
+      player.add(rightLeg);
+
+      // Тень под игроком
+      var shadowDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.58, 16),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 })
+      );
+      shadowDisc.rotation.x = -Math.PI / 2;
+      shadowDisc.position.y = 0.03;
+      scene.add(shadowDisc);
+
+      scene.add(player);
+
+      // === Общие материалы препятствий и монет ===
+      var tramTex = makeTramTexture();
+      var tramSideMat = new THREE.MeshLambertMaterial({ map: tramTex });
+      var tramFrontMat = new THREE.MeshLambertMaterial({ color: 0xb91c1c });
+      var tramRoofMat = new THREE.MeshLambertMaterial({ color: 0xe5e7eb });
+      var barrierRedMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+      var barrierWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+      var signBlueMat = new THREE.MeshLambertMaterial({ color: 0x0369a1 });
+      var coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 16);
+      var coinMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, emissive: 0x78350f });
+
+      // === Состояние игры ===
+      var LANES = [-2.6, 0, 2.6];
+      var state = "menu"; // menu | playing | gameover
+      var targetLane = 1;
+      var playerX = 0;
+      var playerY = 0;
+      var velY = 0;
+      var isRolling = false;
+      var rollTimer = 0;
+
+      var speed = 22;
+      var score = 0;
+      var coins = 0;
+      var animTime = 0;
+      var spawnTimer = 0;
+
+      var obstacles = [];
+      var coinItems = [];
+
+      function clearEntities() {
+        for (var i = 0; i < obstacles.length; i++) scene.remove(obstacles[i].mesh);
+        for (var j = 0; j < coinItems.length; j++) scene.remove(coinItems[j].mesh);
+        obstacles = [];
+        coinItems = [];
+      }
+
+      function createTramMesh() {
+        var g = new THREE.Group();
+        var body = new THREE.Mesh(
+          new THREE.BoxGeometry(2.15, 2.8, 10.5),
+          [tramSideMat, tramSideMat, tramRoofMat, tramRoofMat, tramFrontMat, tramFrontMat]
+        );
+        body.position.y = 1.65;
+        g.add(body);
+
+        // Лобовое стекло + фара спереди
+        var glass = new THREE.Mesh(
+          new THREE.BoxGeometry(1.7, 0.9, 0.1),
+          new THREE.MeshLambertMaterial({ color: 0x1e293b })
+        );
+        glass.position.set(0, 2.1, 5.26);
+        g.add(glass);
+
+        var headlight = new THREE.Mesh(
+          new THREE.CircleGeometry(0.24, 12),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        headlight.position.set(0, 1.0, 5.28);
+        g.add(headlight);
+
+        return g;
+      }
+
+      function createLowBarrierMesh() {
+        var g = new THREE.Group();
+        var bar = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 0.35), barrierRedMat);
+        bar.position.y = 0.85;
+        g.add(bar);
+
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.47, 0.37), barrierWhiteMat);
+        stripe.position.y = 0.85;
+        g.add(stripe);
+
+        var legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.85, 0.25), barrierWhiteMat);
+        legL.position.set(-0.85, 0.42, 0);
+        g.add(legL);
+
+        var legR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.85, 0.25), barrierWhiteMat);
+        legR.position.set(0.85, 0.42, 0);
+        g.add(legR);
+
+        return g;
+      }
+
+      function createHighBarrierMesh() {
+        var g = new THREE.Group();
+        var board = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.15, 0.3), signBlueMat);
+        board.position.y = 2.05;
+        g.add(board);
+
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.16, 0.32), barrierWhiteMat);
+        trim.position.y = 1.52;
+        g.add(trim);
+
+        var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), barrierWhiteMat);
+        pL.position.set(-1.05, 1.3, 0);
+        g.add(pL);
+
+        var pR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), barrierWhiteMat);
+        pR.position.set(1.05, 1.3, 0);
+        g.add(pR);
+
+        return g;
+      }
+
+      function spawnCoinLine(laneIdx, startZ, count, elevated) {
+        for (var i = 0; i < count; i++) {
+          var mesh = new THREE.Mesh(coinGeo, coinMat);
+          mesh.rotation.z = Math.PI / 2;
+          var y = elevated ? 2.2 : 1.0;
+          mesh.position.set(LANES[laneIdx], y, startZ - i * 2.5);
+          scene.add(mesh);
+          coinItems.push({ mesh: mesh, lane: laneIdx, collected: false });
+        }
+      }
+
+      function spawnWave() {
+        var spawnZ = -118;
+        var safeLane = Math.floor(Math.random() * 3);
+
+        for (var lane = 0; lane < 3; lane++) {
+          if (lane === safeLane) {
+            if (Math.random() < 0.75) {
+              spawnCoinLine(lane, spawnZ + 3, 5, false);
+            }
+            continue;
+          }
+
+          if (Math.random() < 0.25) continue;
+
+          var roll = Math.random();
+          if (roll < 0.48) {
+            var tram = createTramMesh();
+            tram.position.set(LANES[lane], 0, spawnZ);
+            scene.add(tram);
+            obstacles.push({
+              mesh: tram,
+              lane: lane,
+              type: "tram",
+              halfLen: 5.1,
+              minY: 0,
+              maxY: 3.1
             });
-            levelList.appendChild(btn);
-          })(i);
+          } else if (roll < 0.75) {
+            var low = createLowBarrierMesh();
+            low.position.set(LANES[lane], 0, spawnZ);
+            scene.add(low);
+            obstacles.push({
+              mesh: low,
+              lane: lane,
+              type: "low",
+              halfLen: 0.45,
+              minY: 0,
+              maxY: 1.08
+            });
+            if (Math.random() < 0.5) spawnCoinLine(lane, spawnZ + 2, 3, true);
+          } else {
+            var high = createHighBarrierMesh();
+            high.position.set(LANES[lane], 0, spawnZ);
+            scene.add(high);
+            obstacles.push({
+              mesh: high,
+              lane: lane,
+              type: "high",
+              halfLen: 0.45,
+              minY: 1.32,
+              maxY: 2.8
+            });
+          }
         }
-
-        showScreen("levels");
       }
 
-      function createObstacles(levelIndex) {
-        var result = [];
-        var x = 700;
-        var number = 0;
-
-        while (x < levelLength - 400) {
-          var height = 34 + ((number + levelIndex) % 3) * 7;
-          var width = 28 + ((number + levelIndex) % 2) * 5;
-          result.push({ x: x, width: width, height: height });
-          x += 360 + ((number + levelIndex) % 3) * 35;
-          number++;
-        }
-
-        return result;
-      }
-
-      function startLevel(index) {
-        if (index < 0 || index >= cities.length || index > unlockedLevel) return;
-
-        currentLevel = index;
-        distance = 0;
-        levelLength = 2450 + index * 55;
-        speed = 180 + Math.min(index, 19) * 2;
-        playerY = GROUND_Y - PLAYER_HEIGHT;
-        playerVelocityY = 0;
-        obstacles = createObstacles(index);
-        animationTime = 0;
-        lastTime = null;
-
-        cityLabel.textContent = (index + 1) + "/20 · " + cities[index][0];
-        updateProgress();
-
+      function startGame() {
+        clearEntities();
+        targetLane = 1;
+        playerX = 0;
+        playerY = 0;
+        velY = 0;
+        isRolling = false;
+        rollTimer = 0;
+        speed = 23;
+        score = 0;
+        coins = 0;
+        spawnTimer = 0.6;
         state = "playing";
-        showScreen(null);
-        draw();
+
+        scoreVal.textContent = "0";
+        coinsVal.textContent = "0";
+
+        menuScreen.classList.add("hidden");
+        gameOverScreen.classList.add("hidden");
+        hud.classList.remove("hidden");
+        playSound(520, 0.12, "triangle");
       }
 
-      function jump() {
+      function endGame() {
+        state = "gameover";
+        playSound(140, 0.3, "sawtooth");
+
+        var finalS = Math.floor(score);
+        if (finalS > bestScore) {
+          bestScore = finalS;
+          try {
+            localStorage.setItem(BEST_KEY, String(bestScore));
+          } catch (e) {}
+          updateBestMenu();
+        }
+
+        document.getElementById("finalScore").textContent = String(finalS);
+        document.getElementById("finalCoins").textContent = String(coins);
+        document.getElementById("finalBest").textContent = String(bestScore);
+
+        hud.classList.add("hidden");
+        gameOverScreen.classList.remove("hidden");
+      }
+
+      // === Действия игрока ===
+      function moveLeft() {
         if (state !== "playing") return;
-        if (playerY >= GROUND_Y - PLAYER_HEIGHT - 0.5) {
-          playerVelocityY = JUMP_SPEED;
+        if (targetLane > 0) {
+          targetLane--;
+          playSound(320, 0.06, "sine");
         }
       }
 
-      function updateProgress() {
-        var percent = Math.max(0, Math.min(100, Math.floor((distance / levelLength) * 100)));
-        progressFill.style.width = percent + "%";
-      }
-
-      function loseLevel() {
-        state = "lose";
-        lastTime = null;
-        document.getElementById("loseText").textContent =
-          "Город: " + cities[currentLevel][0] + ". Попробуй ещё раз!";
-        showScreen("lose");
-      }
-
-      function winLevel() {
-        state = "win";
-        lastTime = null;
-
-        var winTitle = document.getElementById("winTitle");
-        var winText = document.getElementById("winText");
-        var nextButton = document.getElementById("nextButton");
-
-        if (currentLevel < cities.length - 1) {
-          unlockedLevel = Math.max(unlockedLevel, currentLevel + 1);
-          saveProgress();
-          winTitle.textContent = "Уровень пройден!";
-          winText.textContent = "Отлично! Следующий город: " + cities[currentLevel + 1][0] + ".";
-          nextButton.classList.remove("hidden");
-        } else {
-          winTitle.textContent = "Поздравляем!";
-          winText.textContent = "Ты прошёл все 20 городов и завершил игру!";
-          nextButton.classList.add("hidden");
-        }
-
-        showScreen("win");
-      }
-
-      function pauseGame() {
+      function moveRight() {
         if (state !== "playing") return;
-        state = "pause";
-        lastTime = null;
-        showScreen("pause");
-      }
-
-      function resumeGame() {
-        if (state !== "pause") return;
-        state = "playing";
-        lastTime = null;
-        showScreen(null);
-      }
-
-      function update(dt) {
-        distance += speed * dt;
-        animationTime += dt;
-
-        playerVelocityY += GRAVITY * dt;
-        playerY += playerVelocityY * dt;
-
-        if (playerY >= GROUND_Y - PLAYER_HEIGHT) {
-          playerY = GROUND_Y - PLAYER_HEIGHT;
-          playerVelocityY = 0;
+        if (targetLane < 2) {
+          targetLane++;
+          playSound(360, 0.06, "sine");
         }
+      }
 
-        var playerBox = {
-          x: PLAYER_X + 5,
-          y: playerY + 4,
-          width: PLAYER_WIDTH - 10,
-          height: PLAYER_HEIGHT - 5
-        };
+      function doJump() {
+        if (state !== "playing") return;
+        if (playerY <= 0.05) {
+          velY = 13.8;
+          isRolling = false;
+          rollTimer = 0;
+          playSound(440, 0.12, "triangle");
+        }
+      }
 
-        for (var i = 0; i < obstacles.length; i++) {
-          var obstacle = obstacles[i];
-          var screenX = obstacle.x - distance;
-          if (screenX > WORLD_WIDTH + 50 || screenX < -100) continue;
+      function doRoll() {
+        if (state !== "playing") return;
+        if (playerY > 0.1) {
+          // Быстрое падение в воздухе, как в Subway Surfers
+          velY = -24;
+        }
+        isRolling = true;
+        rollTimer = 0.65;
+        playSound(240, 0.08, "sine");
+      }
 
-          var obstacleBox = {
-            x: screenX + 2,
-            y: GROUND_Y - obstacle.height + 2,
-            width: obstacle.width - 4,
-            height: obstacle.height - 2
-          };
+      // === Свайпы для Android ===
+      var touchStartX = 0;
+      var touchStartY = 0;
+      var swipeHandled = false;
 
-          var hit =
-            playerBox.x < obstacleBox.x + obstacleBox.width &&
-            playerBox.x + playerBox.width > obstacleBox.x &&
-            playerBox.y < obstacleBox.y + obstacleBox.height &&
-            playerBox.y + playerBox.height > obstacleBox.y;
+      window.addEventListener("touchstart", function (e) {
+        if (state !== "playing") return;
+        if (e.touches.length > 0) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          swipeHandled = false;
+        }
+      }, { passive: true });
 
-          if (hit) {
-            loseLevel();
-            return;
+      window.addEventListener("touchmove", function (e) {
+        if (state !== "playing") return;
+        e.preventDefault();
+        if (swipeHandled || e.touches.length === 0) return;
+
+        var dx = e.touches[0].clientX - touchStartX;
+        var dy = e.touches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) > 32 || Math.abs(dy) > 32) {
+          swipeHandled = true;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            if (dx > 0) moveRight();
+            else moveLeft();
+          } else {
+            if (dy < 0) doJump();
+            else doRoll();
+          }
+        }
+      }, { passive: false });
+
+      // Клавиатура для ПК
+      window.addEventListener("keydown", function (e) {
+        if (state !== "playing") return;
+        if (e.code === "ArrowLeft" || e.code === "KeyA") moveLeft();
+        else if (e.code === "ArrowRight" || e.code === "KeyD") moveRight();
+        else if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") doJump();
+        else if (e.code === "ArrowDown" || e.code === "KeyS") doRoll();
+      });
+
+      document.getElementById("playBtn").addEventListener("click", startGame);
+      document.getElementById("retryBtn").addEventListener("click", startGame);
+
+      window.addEventListener("resize", function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // === Главный цикл ===
+      var lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        var dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        // В меню крутим красивую панораму дороги
+        var moveSpeed = state === "playing" ? speed : 8;
+        roadTex.offset.y += (moveSpeed * dt) / 11;
+        seaTex.offset.y += (moveSpeed * dt) / 14;
+
+        // Движение декораций Антальи
+        for (var s = 0; s < sceneryItems.length; s++) {
+          var item = sceneryItems[s];
+          item.position.z += moveSpeed * dt;
+          if (item.position.z > 18) {
+            item.position.z -= 168;
           }
         }
 
-        if (distance >= levelLength) {
-          distance = levelLength;
-          updateProgress();
-          winLevel();
-          return;
-        }
+        if (state === "playing") {
+          animTime += dt;
+          speed = Math.min(44, speed + dt * 0.42);
+          score += speed * dt * 0.65;
+          scoreVal.textContent = String(Math.floor(score));
 
-        updateProgress();
-      }
+          // Плавное перестроение между полосами
+          var goalX = LANES[targetLane];
+          playerX += (goalX - playerX) * Math.min(1, dt * 15);
+          player.position.x = playerX;
 
-      function resizeCanvas() {
-        var rect = canvas.getBoundingClientRect();
-        var w = rect.width || window.innerWidth;
-        var h = rect.height || window.innerHeight;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          // Прыжок и гравитация
+          velY -= 36 * dt;
+          playerY += velY * dt;
+          if (playerY <= 0) {
+            playerY = 0;
+            velY = 0;
+          }
+          player.position.y = playerY;
 
-        canvas.width = Math.max(1, Math.round(w * dpr));
-        canvas.height = Math.max(1, Math.round(h * dpr));
-        draw();
-      }
-
-      function drawBackground(city) {
-        var gradient = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        gradient.addColorStop(0, city[1]);
-        gradient.addColorStop(1, city[2]);
-
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-
-        ctx.fillStyle = "rgba(255, 244, 190, 0.8)";
-        ctx.beginPath();
-        ctx.arc(285, 130, 30, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
-        ctx.beginPath();
-        ctx.moveTo(0, 410);
-        ctx.quadraticCurveTo(80, 340, 165, 410);
-        ctx.quadraticCurveTo(250, 330, 360, 410);
-        ctx.lineTo(360, GROUND_Y);
-        ctx.lineTo(0, GROUND_Y);
-        ctx.closePath();
-        ctx.fill();
-
-        var offset = (distance * 0.15) % 80;
-        ctx.fillStyle = city[3];
-
-        for (var i = -1; i < 7; i++) {
-          var x = i * 80 - offset;
-          var variant = (i + 10 + currentLevel) % 4;
-          var height = 75 + variant * 22;
-
-          ctx.fillRect(x, GROUND_Y - height, 68, height);
-
-          if (variant === 1) {
-            ctx.beginPath();
-            ctx.moveTo(x + 10, GROUND_Y - height);
-            ctx.lineTo(x + 34, GROUND_Y - height - 30);
-            ctx.lineTo(x + 58, GROUND_Y - height);
-            ctx.closePath();
-            ctx.fill();
+          // Подкат
+          if (isRolling) {
+            rollTimer -= dt;
+            player.scale.y = 0.5;
+            if (rollTimer <= 0) {
+              isRolling = false;
+              player.scale.y = 1;
+            }
+          } else {
+            player.scale.y = 1;
           }
 
-          ctx.fillStyle = "rgba(255, 245, 190, 0.35)";
-          for (var row = 0; row < 2; row++) {
-            for (var col = 0; col < 2; col++) {
-              ctx.fillRect(x + 15 + col * 25, GROUND_Y - height + 18 + row * 28, 8, 11);
+          // Анимация бега
+          var runSwing = playerY <= 0.05 ? Math.sin(animTime * 16) * 0.75 : 0.3;
+          leftLeg.rotation.x = runSwing;
+          rightLeg.rotation.x = -runSwing;
+
+          // Камера мягко следует за игроком
+          camera.position.x += (playerX * 0.45 - camera.position.x) * Math.min(1, dt * 6);
+
+          // Тень
+          shadowDisc.position.x = playerX;
+          var shScale = Math.max(0.45, 1 - playerY * 0.16);
+          shadowDisc.scale.set(shScale, shScale, 1);
+
+          // Спавн новых волн
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawnWave();
+            spawnTimer = Math.max(0.75, 24 / speed);
+          }
+
+          // Проверка препятствий
+          var pTop = playerY + (isRolling ? 0.85 : 1.85);
+          var pBottom = playerY + 0.1;
+
+          for (var i = obstacles.length - 1; i >= 0; i--) {
+            var ob = obstacles[i];
+            ob.mesh.position.z += speed * dt;
+
+            if (ob.mesh.position.z > 16) {
+              scene.remove(ob.mesh);
+              obstacles.splice(i, 1);
+              continue;
+            }
+
+            var dz = Math.abs(ob.mesh.position.z);
+            var dx = Math.abs(ob.mesh.position.x - playerX);
+            if (dz < ob.halfLen + 0.32 && dx < 0.92) {
+              if (pTop > ob.minY && pBottom < ob.maxY) {
+                endGame();
+                break;
+              }
             }
           }
-          ctx.fillStyle = city[3];
-        }
 
-        ctx.fillStyle = city[4];
-        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH, WORLD_HEIGHT - GROUND_Y);
+          // Монеты
+          for (var c = coinItems.length - 1; c >= 0; c--) {
+            var ci = coinItems[c];
+            ci.mesh.position.z += speed * dt;
+            ci.mesh.rotation.y += dt * 4;
 
-        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
-        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH, 5);
+            if (ci.mesh.position.z > 14) {
+              scene.remove(ci.mesh);
+              coinItems.splice(c, 1);
+              continue;
+            }
 
-        ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
-        var lineOffset = distance % 65;
-        for (var lx = -65; lx < WORLD_WIDTH + 65; lx += 65) {
-          ctx.fillRect(lx - lineOffset, GROUND_Y + 32, 35, 4);
-        }
-      }
-
-      function drawPlayer() {
-        var running = playerY >= GROUND_Y - PLAYER_HEIGHT - 1 && state === "playing";
-        var legMove = running ? Math.sin(animationTime * 15) * 5 : 0;
-
-        ctx.fillStyle = "#26334c";
-        ctx.fillRect(PLAYER_X + 5, playerY + 32, 8, 12 + legMove);
-        ctx.fillRect(PLAYER_X + 18, playerY + 32, 8, 12 - legMove);
-
-        ctx.fillStyle = "#ffdc59";
-        ctx.fillRect(PLAYER_X + 4, playerY + 14, 23, 22);
-
-        ctx.fillStyle = "#f8c69d";
-        ctx.fillRect(PLAYER_X + 7, playerY, 19, 17);
-
-        ctx.fillStyle = "#25324a";
-        ctx.fillRect(PLAYER_X + 7, playerY, 19, 5);
-
-        ctx.fillStyle = "#1c2636";
-        ctx.fillRect(PLAYER_X + 21, playerY + 7, 3, 3);
-
-        ctx.fillStyle = "#f8c69d";
-        ctx.fillRect(PLAYER_X + 24, playerY + 18, 7, 5);
-      }
-
-      function drawObstacles() {
-        for (var i = 0; i < obstacles.length; i++) {
-          var obstacle = obstacles[i];
-          var x = obstacle.x - distance;
-          if (x > WORLD_WIDTH + 50 || x + obstacle.width < -50) continue;
-
-          ctx.fillStyle = "#794a39";
-          ctx.fillRect(x, GROUND_Y - obstacle.height, obstacle.width, obstacle.height);
-
-          ctx.strokeStyle = "#eac18f";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x + 3, GROUND_Y - obstacle.height + 3, obstacle.width - 6, obstacle.height - 6);
-
-          ctx.beginPath();
-          ctx.moveTo(x + 5, GROUND_Y - obstacle.height + 5);
-          ctx.lineTo(x + obstacle.width - 5, GROUND_Y - 5);
-          ctx.moveTo(x + obstacle.width - 5, GROUND_Y - obstacle.height + 5);
-          ctx.lineTo(x + 5, GROUND_Y - 5);
-          ctx.stroke();
-        }
-      }
-
-      function drawFinish() {
-        var x = levelLength - distance + PLAYER_X;
-        if (x < -50 || x > WORLD_WIDTH + 50) return;
-
-        ctx.fillStyle = "#eeeeee";
-        ctx.fillRect(x, GROUND_Y - 100, 5, 100);
-
-        for (var row = 0; row < 4; row++) {
-          for (var col = 0; col < 4; col++) {
-            ctx.fillStyle = (row + col) % 2 === 0 ? "#ffffff" : "#222222";
-            ctx.fillRect(x + 5 + col * 9, GROUND_Y - 100 + row * 9, 9, 9);
+            if (!ci.collected) {
+              var cdz = Math.abs(ci.mesh.position.z);
+              var cdx = Math.abs(ci.mesh.position.x - playerX);
+              var cdy = Math.abs(ci.mesh.position.y - (playerY + 1.0));
+              if (cdz < 1.1 && cdx < 1.0 && cdy < 1.2) {
+                ci.collected = true;
+                scene.remove(ci.mesh);
+                coinItems.splice(c, 1);
+                coins++;
+                score += 15;
+                coinsVal.textContent = String(coins);
+                playSound(880, 0.08, "sine");
+              }
+            }
           }
-        }
-      }
-
-      function draw() {
-        if (!canvas.width || !canvas.height) return;
-
-        ctx.setTransform(
-          canvas.width / WORLD_WIDTH,
-          0,
-          0,
-          canvas.height / WORLD_HEIGHT,
-          0,
-          0
-        );
-
-        drawBackground(cities[currentLevel]);
-        drawFinish();
-        drawObstacles();
-        drawPlayer();
-      }
-
-      function loop(timestamp) {
-        if (state === "playing") {
-          if (lastTime !== null) {
-            var dt = Math.min((timestamp - lastTime) / 1000, 0.033);
-            update(dt);
-          }
-          lastTime = timestamp;
         } else {
-          lastTime = null;
+          // Лёгкая анимация персонажа в меню
+          player.position.set(0, 0, 0);
+          shadowDisc.position.set(0, 0.03, 0);
         }
 
-        draw();
-        requestAnimationFrame(loop);
+        renderer.render(scene, camera);
       }
 
-      function bindJump(el) {
-        if ("PointerEvent" in window) {
-          el.addEventListener("pointerdown", function (e) {
-            e.preventDefault();
-            jump();
-          });
-        } else {
-          el.addEventListener("touchstart", function (e) {
-            e.preventDefault();
-            jump();
-          }, { passive: false });
-          el.addEventListener("mousedown", function (e) {
-            e.preventDefault();
-            jump();
-          });
-        }
-      }
-
-      document.getElementById("playButton").addEventListener("click", function () {
-        startLevel(unlockedLevel);
-      });
-
-      document.getElementById("levelsButton").addEventListener("click", showLevelSelect);
-      document.getElementById("levelsBackButton").addEventListener("click", showMenu);
-      document.getElementById("retryButton").addEventListener("click", function () {
-        startLevel(currentLevel);
-      });
-      document.getElementById("nextButton").addEventListener("click", function () {
-        startLevel(currentLevel + 1);
-      });
-      document.getElementById("pauseButton").addEventListener("click", pauseGame);
-      document.getElementById("resumeButton").addEventListener("click", resumeGame);
-
-      var menuButtons = document.querySelectorAll(".menu-button");
-      for (var i = 0; i < menuButtons.length; i++) {
-        menuButtons[i].addEventListener("click", showMenu);
-      }
-
-      document.getElementById("resetButton").addEventListener("click", function () {
-        if (window.confirm("Сбросить прогресс? Все уровни, кроме первого, снова закроются.")) {
-          unlockedLevel = 0;
-          saveProgress();
-          window.alert("Прогресс сброшен.");
-        }
-      });
-
-      bindJump(canvas);
-      bindJump(jumpButton);
-
-      window.addEventListener("keydown", function (e) {
-        if (e.code === "Space" || e.code === "ArrowUp") {
-          if (state === "playing") {
-            e.preventDefault();
-            if (!e.repeat) jump();
-          }
-        }
-        if (e.code === "Escape") {
-          if (state === "playing") pauseGame();
-          else if (state === "pause") resumeGame();
-        }
-      });
-
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden && state === "playing") {
-          pauseGame();
-        }
-      });
-
-      window.addEventListener("resize", resizeCanvas);
-
-      resizeCanvas();
-      showMenu();
-      requestAnimationFrame(loop);
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
